@@ -22,21 +22,7 @@ Veritabanı `DefterDb` adıyla ilk çalıştırmada kendiliğinden oluşur.
 cd DefterMvc
 dotnet run
 ```
-Site: http://localhost:5050   |   Yönetici: http://localhost:5050/Account/Login
 
-**İlk giriş:** kullanıcı adı `yagmur`, şifre `defter2026`.
-Giriş yapınca şifreni değiştirmen İSTENİR (değiştirmeden panel kullanılamaz).
-
-> Eski sürümden geliyorsan: `data.json` artık kullanılmıyor, silebilirsin. Veriler `defter.db` dosyasında.
-> Her şeyi sıfırlamak için sunucuyu durdurup `defter.db` dosyasını sil.
-
-## Şifreni unuttuysan
-1. Giriş sayfasında **Şifremi unuttum** → bağlantı, E-posta ayarlarındaki yönetici adresine gelir (30 dk geçerli).
-2. E-posta henüz çalışmıyorsa, siteyi durdurup proje klasöründe şunu çalıştır:
-   ```
-   dotnet run -- --reset-password YeniSifren123
-   ```
-   (en az 10 karakter). Komut şifreyi sıfırlayıp kapanır; sonra `dotnet run` ile siteyi başlat.
 
 ## E-posta ayarı (abone onayı + yeni yazı bildirimi)
 **En kolay yol:** panelde giriş yap → sol menüden **E-posta** → formu doldur → kaydet → **test e-postası gönder**.
