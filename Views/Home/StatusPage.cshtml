@@ -1,0 +1,12 @@
+@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Sayfa bulunamadı" : "Bir şeyler ters gitti";
+}
+<div class="wrap-narrow msg-page">
+  <p class="art-eyebrow">hata @Model</p>
+  <h1 class="art-title">@(Model == 404 ? "Bu sayfa defterde yok" : "Bir şeyler ters gitti")</h1>
+  <p style="color:var(--ink-soft);font-size:1.1rem;line-height:1.7">
+    @(Model == 404 ? "Aradığın sayfa silinmiş ya da hiç yazılmamış olabilir." : "Lütfen biraz sonra tekrar dene.")
+  </p>
+  <p><a asp-action="Index">← ana sayfaya dön</a></p>
+</div>

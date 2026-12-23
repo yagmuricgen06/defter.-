@@ -1,0 +1,84 @@
+@model HomeIndexViewModel
+@inject DefterMvc.Services.IDataStore Store
+@{
+    ViewData["Title"] = "teknoloji üzerine notlar";
+    var settings = Store.GetSettings();
+}
+
+<div class="wrap">
+  <section class="hero">
+    <h1 class="hero-title">Kod hakkında,<br><em>bir fincan kahve</em> eşliğinde.</h1>
+    <p class="hero-sub">@settings.Tagline</p>
+  </section>
+
+  <section class="section" id="yazilar">
+    <div class="section-head">
+      <h3 class="section-title">Son yazılar</h3>
+      <span class="section-note">@(Model.Others.Count + (Model.Featured is null ? 0 : 1)) kayıt</span>
+    </div>
+
+    @if (Model.Featured is null)
+    {
+        <p class="empty">Henüz yayınlanmış yazı yok.</p>
+    }
+    else
+    {
+        <a asp-action="Post" asp-route-id="@Model.Featured.Id" class="featured">
+          <div class="stamp">öne<br>çıkan</div>
+          <div class="featured-body">
+            <h3>@Model.Featured.Title</h3>
+            <p>@MarkdownRenderer.Excerpt(Model.Featured.Body, 220)</p>
+            <div class="meta">
+              <span>@Model.Featured.CreatedAt.ToString("dd.MM.yyyy")</span>
+              <span>@Model.Featured.ReadMinutes dk okuma</span>
+              @if (!string.IsNullOrEmpty(Model.Featured.Tag)) { <span>@Model.Featured.Tag</span> }
+            </div>
+          </div>
+        </a>
+    }
+  </section>
+
+  @if (Model.Others.Any())
+  {
+    <section class="section">
+      <div class="section-head">
+        <h3 class="section-title">Defterden sayfalar</h3>
+      </div>
+      <div class="card-grid">
+        @foreach (var p in Model.Others)
+        {
+            <a asp-action="Post" asp-route-id="@p.Id" class="card">
+              <span class="tag">@p.Tag</span>
+              <h4>@p.Title</h4>
+              <p>@MarkdownRenderer.Excerpt(p.Body, 110)</p>
+              <div class="meta"><span>@p.CreatedAt.ToString("dd.MM.yyyy")</span><span>@p.ReadMinutes dk</span></div>
+            </a>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="section" id="hakkinda">
+    <div class="section-head"><h3 class="section-title">Hakkında</h3></div>
+    <div class="about">
+      <div class="about-mark">”</div>
+      <p>Bu defter, <strong>@settings.AuthorName</strong> (@settings.AuthorRole) tarafından tutulan gündelik notlardan oluşuyor. <strong>Amaç mükemmel çözümler sergilemek değil</strong>, süreci — denemeleri, yanılmaları ve arada bulunan küçük güzellikleri — olduğu gibi paylaşmak.</p>
+    </div>
+  </section>
+
+  <section class="section" id="abone" style="border-bottom:none; padding-bottom:0;">
+    @if (TempData["Message"] is string msg) { <div class="flash">@msg</div> }
+    @if (TempData["Error"] is string err) { <div class="flash err">@err</div> }
+    <div class="subscribe" style="margin-top:20px">
+      <div>
+        <h3>Yeni yazılar defterine düşsün</h3>
+        <p>Haftada bir, uzun olmayan bir e-posta. Reklam yok, sadece notlar.</p>
+      </div>
+      <form class="sub-form" asp-action="Subscribe" method="post">
+        <div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+        <input type="email" name="email" placeholder="e-posta adresin" required maxlength="200">
+        <button type="submit">Abone ol</button>
+      </form>
+    </div>
+  </section>
+</div>

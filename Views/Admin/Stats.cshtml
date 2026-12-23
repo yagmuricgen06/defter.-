@@ -1,0 +1,31 @@
+@model StatsViewModel
+@{
+    ViewData["Title"] = "İstatistikler";
+    ViewData["Active"] = "stats";
+}
+
+<div class="topbar"><div><h1>İstatistikler</h1><div class="sub">genel bakış</div></div></div>
+
+<div class="stats">
+  <div class="stat-card"><div class="label">Toplam yazı</div><div class="value">@Model.Total</div></div>
+  <div class="stat-card"><div class="label">Yayında / Taslak</div><div class="value">@Model.Published / @Model.Draft</div></div>
+  <div class="stat-card"><div class="label">Aboneler</div><div class="value">@Model.SubscriberCount</div></div>
+  <div class="stat-card"><div class="label">Toplam okunma</div><div class="value">@Model.TotalViews.ToString("N0")</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h3>En çok okunan yazılar</h3></div>
+  <table>
+    <thead><tr><th>Başlık</th><th>Okunma</th></tr></thead>
+    <tbody>
+    @if (!Model.TopPosts.Any())
+    {
+        <tr><td colspan="2" class="empty-state">Henüz veri yok.</td></tr>
+    }
+    @foreach (var p in Model.TopPosts)
+    {
+        <tr><td>@p.Title</td><td class="meta-col">@p.Views.ToString("N0")</td></tr>
+    }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,67 @@
+@inject DefterMvc.Services.IDataStore Store
+@inject DefterMvc.Services.IMailService Mail
+@{
+    var settings = Store.GetSettings();
+    var active = ViewData["Active"] as string ?? "";
+    string Cls(string name) => active == name ? "nav-link active" : "nav-link";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>@ViewData["Title"] — yönetici</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Source+Serif+4:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="~/css/admin.css" asp-append-version="true">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="logo">@settings.SiteTitle<span class="dot">.</span></div>
+      <div class="tagline">yönetici paneli</div>
+    </div>
+    <nav class="side-nav">
+      <a class="@Cls("posts")" asp-controller="Admin" asp-action="Index"><span class="icon">▤</span> Yazılar</a>
+      <a class="@Cls("create")" asp-controller="Admin" asp-action="Create"><span class="icon">✎</span> Yeni Yazı</a>
+      <a class="@Cls("stats")" asp-controller="Admin" asp-action="Stats"><span class="icon">◐</span> İstatistikler</a>
+      <a class="@Cls("subscribers")" asp-controller="Admin" asp-action="Subscribers"><span class="icon">✉</span> Abonelikler</a>
+      <a class="@Cls("settings")" asp-controller="Admin" asp-action="Settings"><span class="icon">⚙</span> Ayarlar</a>
+      <a class="@Cls("email")" asp-controller="Admin" asp-action="Email"><span class="icon">✆</span> E-posta</a>
+      <a class="@Cls("password")" asp-controller="Admin" asp-action="Password"><span class="icon">🔑</span> Şifre</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="user-avatar"></div>
+        <div>
+          <div class="name">@settings.AuthorName</div>
+          <div class="role">yönetici</div>
+        </div>
+      </div>
+      <form asp-controller="Account" asp-action="Logout" method="post">
+        <button type="submit" class="logout">← çıkış yap</button>
+      </form>
+      <a asp-controller="Home" asp-action="Index" class="logout">bloga git ↗</a>
+    </div>
+  </aside>
+
+  <main>
+    @if (!Mail.IsConfigured && active != "email")
+    {
+        <div class="flash err">E-posta ayarı yapılmamış: abonelere onay e-postası ve şifre sıfırlama bağlantısı gitmez. <a asp-controller="Admin" asp-action="Email" style="text-decoration:underline">Şimdi ayarla →</a></div>
+    }
+    @if (TempData["Message"] is string msg)
+    {
+        <div class="flash">@msg</div>
+    }
+    @if (TempData["Error"] is string err)
+    {
+        <div class="flash err">@err</div>
+    }
+    @RenderBody()
+  </main>
+
+</body>
+</html>

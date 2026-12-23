@@ -1,0 +1,63 @@
+@model PostDetailViewModel
+@inject DefterMvc.Services.IDataStore Store
+@{
+    ViewData["Title"] = Model.Post.Title;
+    ViewData["Description"] = MarkdownRenderer.Excerpt(Model.Post.Body, 160);
+    ViewData["Image"] = Model.Post.CoverImage;
+    ViewData["OgType"] = "article";
+    var settings = Store.GetSettings();
+}
+
+<div class="wrap-narrow">
+  <a asp-action="Index" class="crumb">tüm yazılara dön</a>
+
+  <article>
+    <p class="art-eyebrow">@Model.Post.Tag</p>
+    <h1 class="art-title">@Model.Post.Title</h1>
+    <div class="art-meta">
+      <span>@Model.Post.CreatedAt.ToString("dd.MM.yyyy")</span>
+      <span>@Model.Post.ReadMinutes dk okuma</span>
+      <span>@settings.AuthorName</span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Post.CoverImage))
+    {
+        <img class="cover" src="@Model.Post.CoverImage" alt="@Model.Post.Title">
+    }
+
+    <div class="art-body">
+      @Html.Raw(MarkdownRenderer.ToHtml(Model.Post.Body))
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Post.Tag))
+    {
+        <div class="art-tags"><span>@Model.Post.Tag</span></div>
+    }
+
+    <div class="author-strip">
+      <div class="author-avatar"></div>
+      <div>
+        <p class="name">@settings.AuthorName</p>
+        <p class="role">@settings.AuthorRole · @settings.SiteTitle'i kaleme alıyor</p>
+      </div>
+    </div>
+  </article>
+
+  <div class="nav-posts">
+    @if (Model.Previous is not null)
+    {
+        <a asp-action="Post" asp-route-id="@Model.Previous.Id" class="prev">
+          <div class="dir">daha yeni yazı</div>
+          <div class="title">@Model.Previous.Title</div>
+        </a>
+    }
+    else { <span></span> }
+    @if (Model.Next is not null)
+    {
+        <a asp-action="Post" asp-route-id="@Model.Next.Id" class="next">
+          <div class="dir">daha eski yazı</div>
+          <div class="title">@Model.Next.Title</div>
+        </a>
+    }
+  </div>
+</div>

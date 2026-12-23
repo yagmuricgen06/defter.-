@@ -1,0 +1,38 @@
+@model SettingsViewModel
+@inject IConfiguration Cfg
+@{
+    ViewData["Title"] = "Ayarlar";
+    ViewData["Active"] = "settings";
+}
+
+<div class="topbar"><div><h1>Ayarlar</h1><div class="sub">site ve yazar bilgileri</div></div></div>
+
+<div class="panel settings-form">
+  <form method="post" asp-action="Settings">
+    <div class="field"><label asp-for="SiteTitle">Site başlığı</label><input asp-for="SiteTitle"><span asp-validation-for="SiteTitle" class="field-error"></span></div>
+    <div class="field"><label asp-for="Tagline">Slogan</label><input asp-for="Tagline"></div>
+    <div class="field"><label asp-for="AuthorName">Yazar adı</label><input asp-for="AuthorName"><span asp-validation-for="AuthorName" class="field-error"></span></div>
+    <div class="field"><label asp-for="AuthorRole">Yazar unvanı</label><input asp-for="AuthorRole"></div>
+    <div class="field"><label asp-for="ContactEmail">İletişim e-postası</label><input asp-for="ContactEmail" type="email"><span asp-validation-for="ContactEmail" class="field-error"></span></div>
+    <button type="submit" class="btn-new">kaydet</button>
+  </form>
+</div>
+
+<p class="hint-text" style="margin-top:18px">E-posta (abonelik, şifre sıfırlama) ayarları için <a asp-action="Email" style="color:var(--rust-deep)">E-posta sayfasına</a> git.</p>
+
+<div class="panel settings-form" style="margin-top:22px">
+  <h3 style="font-family:'Fraunces',serif;margin:0 0 12px">Veriler nerede?</h3>
+  <p class="hint-text" style="margin:0 0 10px">Yazıların, abonelerin ve ayarların hepsi şurada saklanır:</p>
+  <p class="hint-text" style="margin:0 0 10px"><strong>@DbLocation.Describe(Cfg)</strong></p>
+  <p class="hint-text" style="margin:0 0 16px">Yüklediğin görseller proje klasöründeki <code>wwwroot\uploads</code> klasörüne gider. Bu klasörü silme; yedek için kopyala.</p>
+  @if (DbLocation.IsSqlite(Cfg))
+  {
+      <form method="post" asp-action="DownloadBackup">
+        <button type="submit" class="btn-new">veritabanı yedeğini indir</button>
+      </form>
+  }
+  else
+  {
+      <p class="hint-text">SQL Server yedeği için SQL Server Management Studio'da (SSMS) veritabanına sağ tıkla → Tasks → Back Up.</p>
+  }
+</div>

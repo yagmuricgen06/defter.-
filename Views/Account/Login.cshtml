@@ -1,0 +1,46 @@
+@model LoginViewModel
+@inject DefterMvc.Services.IDataStore Store
+@{
+    Layout = null;
+    var settings = Store.GetSettings();
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giriş — @settings.SiteTitle yönetici</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="~/css/login.css" asp-append-version="true">
+</head>
+<body>
+  <div class="card">
+    <div class="logo">@settings.SiteTitle<span class="dot">.</span></div>
+    <p class="sub">yönetici paneline giriş</p>
+
+    @if (TempData["Message"] is string flash)
+    {
+        <div class="demo-note" style="margin:0 0 18px">@flash</div>
+    }
+    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+      <div asp-validation-summary="ModelOnly" class="err"></div>
+      <div class="field">
+        <label asp-for="Username">kullanıcı adı</label>
+        <input asp-for="Username" autocomplete="username" placeholder="yagmur">
+        <span asp-validation-for="Username" class="err"></span>
+      </div>
+      <div class="field">
+        <label asp-for="Password">şifre</label>
+        <input asp-for="Password" type="password" autocomplete="current-password" placeholder="••••••••">
+        <span asp-validation-for="Password" class="err"></span>
+      </div>
+      <button class="btn" type="submit">giriş yap →</button>
+    </form>
+
+    <p class="hint"><a asp-action="ForgotPassword">Şifremi unuttum</a></p>
+    <p class="hint"><a asp-controller="Home" asp-action="Index">← bloga geri dön</a></p>
+  </div>
+</body>
+</html>

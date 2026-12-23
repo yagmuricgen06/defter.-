@@ -1,0 +1,5 @@
+bin/
+obj/
+defter.db*
+data.json
+wwwroot/uploads/

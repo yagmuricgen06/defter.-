@@ -1,0 +1,125 @@
+@model PostFormViewModel
+@{
+    var isEdit = !string.IsNullOrEmpty(Model.Id);
+    ViewData["Title"] = isEdit ? "Yazıyı düzenle" : "Yeni yazı";
+    ViewData["Active"] = isEdit ? "posts" : "create";
+}
+
+<div class="topbar">
+  <div>
+    <h1>@ViewData["Title"]</h1>
+    <div class="sub">@(isEdit ? "mevcut yazıyı güncelle" : "yeni bir not ekle")</div>
+  </div>
+</div>
+
+<div class="panel settings-form">
+  <form id="post-form" method="post" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id">
+    <div asp-validation-summary="ModelOnly" class="field-error"></div>
+    <input type="hidden" asp-for="AlreadyNotified">
+
+    <div class="field">
+      <label asp-for="Title">Başlık</label>
+      <input asp-for="Title" maxlength="150">
+      <span asp-validation-for="Title" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Tag">Etiket</label>
+      <input asp-for="Tag" placeholder="#javascript">
+      <span asp-validation-for="Tag" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Status">Durum</label>
+      <select asp-for="Status">
+        <option value="draft">Taslak (sadece sen görürsün)</option>
+        <option value="published">Yayında (herkese açık)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label asp-for="CoverImage">Kapak görseli</label>
+      <input asp-for="CoverImage" placeholder="/uploads/... (yükle butonuyla dolar) veya görsel adresi">
+      <div class="form-actions" style="margin-top:8px">
+        <button type="button" class="btn-secondary" id="btn-upload-cover">kapak görseli yükle</button>
+      </div>
+    </div>
+    <div class="field">
+      <label asp-for="Body">İçerik</label>
+      <textarea asp-for="Body"></textarea>
+      <div class="hint-text">Markdown desteklenir: <code>## başlık</code>, <code>**kalın**</code>, <code>*italik*</code>, <code>`kod`</code>, <code>[bağlantı](https://...)</code>, <code>&gt; alıntı</code>, üç ters tırnakla kod bloğu.</div>
+      <div class="form-actions" style="margin-top:8px">
+        <button type="button" class="btn-secondary" id="btn-upload-body">imlecin olduğu yere görsel ekle</button>
+        <select id="img-size" style="width:auto">
+          <option value="img-s">Küçük</option>
+          <option value="img-m" selected>Orta</option>
+          <option value="img-l">Büyük (tam genişlik)</option>
+        </select>
+      </div>
+      <div class="hint-text">Görsel boyutunu sonradan değiştirmek için yazıdaki <code>{.img-s}</code>, <code>{.img-m}</code> veya <code>{.img-l}</code> kısmını değiştir.</div>
+      <span asp-validation-for="Body" class="field-error"></span>
+    </div>
+
+    @if (!Model.AlreadyNotified)
+    {
+        <div class="field">
+          <label class="check"><input asp-for="NotifySubscribers" type="checkbox"> Yayınlarken onaylı abonelere e-posta gönder</label>
+          <div class="hint-text">Sadece durum "Yayında" ise çalışır. Her yazı için bir kez gönderilir.</div>
+        </div>
+    }
+    else
+    {
+        <p class="hint-text">Bu yazı için abonelere e-posta zaten gönderildi.</p>
+    }
+
+    <input type="file" id="upload-file" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none">
+
+    <div class="form-actions">
+      <button type="submit" class="btn-new">kaydet</button>
+      <a asp-action="Index" class="btn-secondary">vazgeç</a>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('post-form');
+  var token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+  var body = document.getElementById('Body');
+  var cover = document.getElementById('CoverImage');
+  var fileInput = document.getElementById('upload-file');
+  var mode = 'body';
+
+  function upload(file) {
+    var fd = new FormData();
+    fd.append('file', file);
+    return fetch('@Url.Action("Upload", "Admin")', {
+      method: 'POST',
+      headers: { 'RequestVerificationToken': token },
+      body: fd
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || 'Yükleme başarısız.');
+        return data.url;
+      });
+    });
+  }
+
+  document.getElementById('btn-upload-body').addEventListener('click', function () { mode = 'body'; fileInput.click(); });
+  document.getElementById('btn-upload-cover').addEventListener('click', function () { mode = 'cover'; fileInput.click(); });
+
+  fileInput.addEventListener('change', function () {
+    var f = fileInput.files[0];
+    if (!f) return;
+    upload(f).then(function (url) {
+      if (mode === 'cover') {
+        cover.value = url;
+      } else {
+        var start = body.selectionStart || 0;
+        var end = body.selectionEnd || 0;
+        var cls = document.getElementById('img-size').value;
+        var md = '\n![görsel açıklaması](' + url + '){.' + cls + '}\n';
+        body.value = body.value.slice(0, start) + md + body.value.slice(end);
+      }
+    }).catch(function (e) { alert(e.message); })
+      .then(function () { fileInput.value = ''; });
+  });
+})();
+</script>

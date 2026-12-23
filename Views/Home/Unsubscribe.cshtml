@@ -1,0 +1,13 @@
+@model Subscriber
+@{ ViewData["Title"] = "Abonelikten çık"; }
+<div class="wrap-narrow msg-page">
+  <h1 class="art-title">Abonelikten çıkmak istiyor musun?</h1>
+  <p style="color:var(--ink-soft);font-size:1.1rem;line-height:1.7"><strong>@Model.Email</strong> adresine artık e-posta gönderilmeyecek.</p>
+  <form method="post" action="/abonelik/ayril">
+    <input type="hidden" name="token" value="@Model.Token">
+    <div class="sub-form" style="display:inline-flex;border:none">
+      <button type="submit" style="font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:600;padding:12px 20px;border:none;border-radius:4px;background:var(--rust);color:var(--paper-card);cursor:pointer">Evet, abonelikten çık</button>
+    </div>
+  </form>
+  <p><a asp-action="Index">← vazgeç, ana sayfaya dön</a></p>
+</div>

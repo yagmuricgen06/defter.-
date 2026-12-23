@@ -1,0 +1,60 @@
+@model AdminIndexViewModel
+@{
+    ViewData["Title"] = "Yazılar";
+    ViewData["Active"] = "posts";
+}
+
+<div class="topbar">
+  <div>
+    <h1>Yazılar</h1>
+    <div class="sub">toplam @Model.Total kayıt</div>
+  </div>
+  <a asp-action="Create" class="btn-new">+ yeni yazı</a>
+</div>
+
+<div class="stats">
+  <div class="stat-card"><div class="label">Toplam yazı</div><div class="value">@Model.Total</div></div>
+  <div class="stat-card"><div class="label">Yayında</div><div class="value">@Model.Published</div><div class="delta">taslak: @Model.Draft</div></div>
+  <div class="stat-card"><div class="label">Aboneler</div><div class="value">@Model.SubscriberCount</div></div>
+  <div class="stat-card"><div class="label">Toplam okunma</div><div class="value">@Model.TotalViews.ToString("N0")</div></div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h3>Tüm yazılar</h3>
+    <div class="filter-tabs">
+      <a asp-action="Index" asp-route-status="all" class="@(Model.Filter == "all" ? "active" : "")">Hepsi</a>
+      <a asp-action="Index" asp-route-status="published" class="@(Model.Filter == "published" ? "active" : "")">Yayında</a>
+      <a asp-action="Index" asp-route-status="draft" class="@(Model.Filter == "draft" ? "active" : "")">Taslak</a>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Başlık</th><th>Durum</th><th>Tarih</th><th>Okunma</th><th>İşlemler</th></tr></thead>
+    <tbody>
+    @if (!Model.Posts.Any())
+    {
+        <tr><td colspan="5" class="empty-state">Henüz yazı yok, "+ yeni yazı" ile başla.</td></tr>
+    }
+    @foreach (var p in Model.Posts)
+    {
+        <tr>
+          <td>
+            <div class="post-title">@p.Title</div>
+            <div class="post-tag">@p.Tag</div>
+          </td>
+          <td><span class="status @p.Status">@(p.Status == "published" ? "yayında" : "taslak")</span></td>
+          <td class="meta-col">@p.CreatedAt.ToString("dd.MM.yyyy")</td>
+          <td class="meta-col">@(p.Status == "published" ? p.Views.ToString("N0") : "—")</td>
+          <td class="row-actions">
+            <a asp-controller="Home" asp-action="Post" asp-route-id="@p.Id">@(p.Status == "published" ? "görüntüle" : "önizle")</a>
+            <a asp-action="Edit" asp-route-id="@p.Id">düzenle</a>
+            <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="inline"
+                  onsubmit="return confirm('Bu yazı silinsin mi?');">
+              <button type="submit" class="linklike">sil</button>
+            </form>
+          </td>
+        </tr>
+    }
+    </tbody>
+  </table>
+</div>

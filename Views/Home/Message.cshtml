@@ -1,0 +1,7 @@
+@model MessageViewModel
+@{ ViewData["Title"] = Model.Title; }
+<div class="wrap-narrow msg-page">
+  <h1 class="art-title">@Model.Title</h1>
+  <p style="color:var(--ink-soft);font-size:1.1rem;line-height:1.7">@Model.Text</p>
+  <p><a asp-action="Index">← ana sayfaya dön</a></p>
+</div>

@@ -1,0 +1,69 @@
+@model EmailSettingsViewModel
+@{
+    ViewData["Title"] = "E-posta ayarları";
+    ViewData["Active"] = "email";
+    var source = ViewData["Source"] as string ?? "yok";
+    var hasPassword = ViewData["HasPassword"] is true;
+}
+
+<div class="topbar"><div><h1>E-posta ayarları</h1><div class="sub">abone onayı, yeni yazı bildirimi ve şifre sıfırlama bu ayarla gönderilir</div></div></div>
+
+<div class="panel settings-form">
+  <p class="hint-text" style="margin:0 0 18px">
+    @if (source == "yok") { <span>✖ Henüz e-posta ayarı yok. Aşağıyı doldur ve kaydet.</span> }
+    else if (source == "panel") { <span>✔ Panelden girilen ayar kullanılıyor.</span> }
+    else { <span>✔ appsettings.json içindeki ayar kullanılıyor. Aşağıya kaydedersen panel ayarı öncelik alır.</span> }
+  </p>
+
+  <div class="hint-text" style="margin:0 0 18px;padding:12px 14px;background:rgba(47,111,98,.08);border-radius:4px">
+    <strong>SMTP portları engelliyse (bağlantı zaman aşımı hatası):</strong> SMTP sunucusu kutusuna <code>api.brevo.com</code> yaz, şifre kutusuna Brevo <strong>API anahtarını</strong> yapıştır,
+    gönderen adresine Brevo'da doğruladığın adresi yaz. Mail, normal web trafiği gibi HTTPS üzerinden gider; port ve kullanıcı adı kullanılmaz.
+  </div>
+
+  <form method="post" asp-action="Email" autocomplete="off">
+    <div asp-validation-summary="ModelOnly" class="field-error"></div>
+    <div class="field">
+      <label asp-for="Host">SMTP sunucusu</label>
+      <input asp-for="Host" placeholder="smtp.gmail.com">
+      <span asp-validation-for="Host" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Port">Port</label>
+      <input asp-for="Port" type="number">
+      <span asp-validation-for="Port" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Username">Kullanıcı adı (Brevo SMTP Login; API yönteminde boş bırakılabilir)</label>
+      <input asp-for="Username" type="email" placeholder="senin@gmail.com" autocomplete="off">
+      <span asp-validation-for="Username" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Password">Şifre (Brevo SMTP key ya da API anahtarı)</label>
+      <input asp-for="Password" type="password" autocomplete="new-password" placeholder="@(hasPassword ? "kayıtlı — değiştirmek istemiyorsan boş bırak" : "16 haneli uygulama şifresi")">
+      <div class="hint-text">Gmail şifren değil. Brevo SMTP için SMTP key'i, API yöntemi için API anahtarını yaz.</div>
+      <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="FromAddress">Gönderen adresi (boşsa kullanıcı adı)</label>
+      <input asp-for="FromAddress" type="email">
+      <span asp-validation-for="FromAddress" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="FromName">Gönderen adı</label>
+      <input asp-for="FromName">
+    </div>
+    <button type="submit" class="btn-new">kaydet</button>
+  </form>
+</div>
+
+<div class="panel settings-form" style="margin-top:22px">
+  <h3 style="font-family:'Fraunces',serif;margin:0 0 12px">Test e-postası</h3>
+  <form method="post" asp-action="TestMail">
+    <div class="field">
+      <label for="to">Test e-postasının gideceği adres</label>
+      <input id="to" name="to" type="email" required placeholder="kendi e-posta adresin">
+    </div>
+    <button type="submit" class="btn-new">test e-postası gönder</button>
+  </form>
+  <p class="hint-text" style="margin-top:14px">Uygulamanın çalıştığı klasör: @ViewData["ContentRoot"]</p>
+</div>
